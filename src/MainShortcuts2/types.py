@@ -1,4 +1,6 @@
 """Различные объекты и исключения"""
+from collections import OrderedDict
+import threading
 from typing import NamedTuple
 
 
@@ -470,6 +472,7 @@ class ThreadsFlag(BoolFlag):
 
 
 class BitsTuple(NamedTuple):
+  """1 байт в виде 8-ми битов"""
   b0: int
   b1: int
   b2: int
@@ -566,3 +569,44 @@ Error403 = AccessDeniedError
 Error404 = NotFoundError
 Inf = Infinity
 NaN = NotANumber
+
+
+class LRUDict(OrderedDict):
+  """
+  :class:`OrderedDict` с ограничением по размеру. 
+  При переполнении вытесняет старейшие элементы
+  """
+
+  def __init__(self, size: int):
+    super().__init__()
+    if size < 0:
+      raise ValueError("Negative size")
+    self._lock = threading.RLock()
+    self.limit = size
+
+  def __setitem__(self, key, value):
+    with self._lock:
+      if key in self:
+        self.move_to_end(key, last=True)
+      else:
+        super().__setitem__(key, value)
+        while len(self) > self.limit:
+          self.popitem(False)
+
+  def delete_old(self):
+    """Обрезать словарь до лимита"""
+    with self._lock:
+      while len(self) > self.limit:
+        self.popitem(False)
+
+
+class LRUDictWithRefresh(LRUDict):
+  """
+  :class:`LRUDict`, который обновляет порядок элементов 
+  не только при записи, но и при чтении
+  """
+
+  def __getitem__(self, key):
+    with self._lock:
+      self.move_to_end(key, last=False)
+    return super().__getitem__(key)

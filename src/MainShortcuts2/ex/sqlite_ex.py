@@ -38,10 +38,12 @@ def make_insert_sql(table: str, values: dict, modifier=""):
 
 
 def make_select_sql(table: str, columns: str | list[str], where: dict):
-  text, params = make_where_string(where)
   if not isinstance(columns, str):
     columns = ','.join(columns)
-  return f"SELECT {columns} FROM {table} WHERE {text};", params
+  if where:
+    text, params = make_where_string(where)
+    return f"SELECT {columns} FROM {table} WHERE {text};", params
+  return f"SELECT {columns} FROM {table};", []
 
 
 def make_update_sql(table: str, values: dict, where: dict):
@@ -80,13 +82,13 @@ class Cursor(sqlite3.Cursor):
     """Вставить строку в таблицу"""
     return self.execute(*make_insert_sql(table, values))
 
-  def select_fetchall(self, table: str, columns: list[str], where: dict):
+  def select_fetchall(self, table: str, columns: list[str], where: dict = None):
     return self.select(table, columns, where).fetchall()
 
-  def select_fetchone(self, table: str, columns: list[str], where: dict):
+  def select_fetchone(self, table: str, columns: list[str], where: dict = None):
     return self.select(table, columns, where).fetchone()
 
-  def select(self, table: str, columns: str | list[str], where: dict):
+  def select(self, table: str, columns: str | list[str], where: dict = None):
     """Выбрать строки из таблицы. Не выполняет `fetch`!"""
     return self.execute(*make_select_sql(table, columns, where))
 
@@ -95,6 +97,10 @@ class Cursor(sqlite3.Cursor):
     if not values:
       return self
     return self.execute(*make_update_sql(table, values, where))
+
+  def select_count(self, table: str, where: dict = None) -> int:
+    """Выбрать кол-во строк"""
+    return self.select_fetchone(table, "COUNT(*)", where)[0]
 
 
 class Connection(sqlite3.Connection):
@@ -149,6 +155,10 @@ class Connection(sqlite3.Connection):
   def update(self, table: str, values: dict, where: dict):
     with self.cursor() as cur:
       cur.update(table, values, where)
+
+  def select_count(self, table: str, where: dict = None):
+    with self.cursor() as cur:
+      return cur.select_count(table, where)
 
 
 connect = Connection.connect

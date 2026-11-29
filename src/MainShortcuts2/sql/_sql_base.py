@@ -3,6 +3,7 @@ import random
 import typing
 import uuid as uuid_module
 from functools import cached_property
+from MainShortcuts2.types import LRUDictWithRefresh
 from threading import Lock
 T = typing.TypeVar("T")
 
@@ -13,10 +14,10 @@ def check_type(obj, cls: type[T], allow_None=True):
     return
   if isinstance(obj, cls):
     return obj
-  err_text = "Object %r must be like %r"
+  err_text = f"Object {obj!r} must be like {cls!r}"
   if allow_None:
     err_text += " or None"
-  raise ValueError(err_text % (obj, cls))
+  raise ValueError(err_text)
 
 
 def _conv_val(value: T) -> T:
@@ -29,13 +30,13 @@ def _conv_row(row: list[T]):
   return tuple(map(_conv_val, row))
 
 
-def _gtn(obj: "TABLE_NAME"):
+def _gtn(table: "TABLE_NAME"):
   """Получить имя таблицы из объекта"""
-  if isinstance(obj, str):
-    return obj
-  if isinstance(obj, ObjectBase) or issubclass(obj, ObjectBase):
-    return obj._table
-  raise TypeError("obj must be str or ObjectBase")
+  if isinstance(table, str):
+    return table
+  if isinstance(table, ObjectBase) or issubclass(table, ObjectBase):
+    return table._table
+  raise TypeError("table must be str or ObjectBase")
 
 
 class ObjectBase:
@@ -57,7 +58,7 @@ class ObjectBase:
     """Функция вызывается после инициализации объекта"""
     pass
 
-  def __repr__(self) -> str:
+  def __repr__(self):
     cls = type(self)
     kwargs = []
     for k, v in self._index.items():
@@ -93,20 +94,27 @@ class ObjectBase:
       for i in data:
         if i in self._index:
           self._index = data[i]
+      self._clear_cache(*data.keys())
 
   def delete_from_db(self):
     """Полностью удалить объект из базы данных"""
     self._db.delete(self._table, self._index)
 
+  def _clear_cache(self, *keys, ignore_cls=False):
+    """Сбросить все :class:`cached_property`"""
+    cls = type(self)
+    if keys:
+      for i in keys:
+        if ignore_cls or isinstance(getattr(cls, i), cached_property):
+          self.__dict__.pop(i, None)
+    else:
+      for i in dir(cls):
+        if (not i.startswith("__")) and isinstance(getattr(cls, i), cached_property):
+          self.__dict__.pop(i, None)
+
 
 TABLE_NAME = str | ObjectBase | type[ObjectBase]
 gen_uuid = uuid_module.uuid4
-if not typing.TYPE_CHECKING:
-  for i in (8, 7):
-    j = f"uuid{i}"
-    if hasattr(uuid_module, j):
-      gen_uuid = getattr(uuid_module, j)
-      break
 
 
 class UuidObjectBase(ObjectBase):
@@ -117,6 +125,11 @@ class UuidObjectBase(ObjectBase):
     super().__init__(db, uuid=uuid)
     if self._enable_cache:
       self._db.cache[self._table][self.uuid_bytes] = self
+
+  def __eq__(self, other):
+    if isinstance(other, UuidObjectBase):
+      return self._table == other._table and self.uuid_bytes == other.uuid_bytes
+    return super().__eq__(other)
 
   @cached_property
   def uuid_bytes(self) -> bytes:
@@ -156,7 +169,7 @@ class UuidObjectBase(ObjectBase):
     return cls(db, uuid)
 
 
-if typing.TYPE_CHECKING:
+if typing.TYPE_CHECKING and 0:
   class CacheDict(typing.Dict[str, typing.Dict[typing.Any, ObjectBase]]):
     """Словарь для кэширования объектов"""
     pass
@@ -164,7 +177,7 @@ else:
   class CacheDict(dict):
     def __getitem__(self, key) -> dict:
       if key not in self:
-        self[key] = {}
+        self[key] = LRUDictWithRefresh(256)
       return super().__getitem__(key)
 
 
@@ -284,7 +297,7 @@ class DatabaseBase:
       if len(results) > 1:
         raise OverflowError(f"Too many objects found in table {table}")
     return results[0]
-  # Рекомендуеться переопределить для оптимизации
+  # Рекомендуется переопределить для оптимизации
 
   def select_count(self, table: TABLE_NAME, where: dict):
     """Получить кол-во объектов в таблице"""
@@ -351,3 +364,7 @@ class SyncDatabaseBase(DatabaseBase):
     def update(self, table, values, where):
       with self._edit_lock:
         return super().update(table, values, where)
+
+    def delete(self, table, where):
+      with self._edit_lock:
+        return super().delete(table, where)

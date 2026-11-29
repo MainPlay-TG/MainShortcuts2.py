@@ -1,53 +1,54 @@
 [tool.poetry]
-version = "2.10.2"
+version = "2.10.3"
 name = "MainShortcuts2"
 description = "Сокращение и улучшение функций + консольные утилиты"
 authors = ["MainPlay TG <xbox.roman6666666666@gmail.com>"]
 readme = "README.md"
 repository = "https://github.com/MainPlay-TG/MainShortcuts2.py"
 packages = [
-  { include = "MainShortcuts2", from = "src" },
+    {include= "MainShortcuts2", from = "src"},
 ]
 
 [tool.poetry.scripts]
-micro-json = "MainShortcuts2.__main__:micro_json"
-ms2-app = "MainShortcuts2.ms2app:main"
-ms2-hash_check = "MainShortcuts2.ms2hash:hash_check"
-ms2-hash_gen = "MainShortcuts2.ms2hash:hash_gen"
-ms2-hash_java = "MainShortcuts2.ms2hash:run_java_ext"
-ms2sign = "MainShortcuts2.ms2hash:run_ms2sign"
-ms2-import_example = "MainShortcuts2.__main__:import_example"
-ms2-ln = "MainShortcuts2.__main__:ln"
-ms2-which_real = "MainShortcuts2.__main__:which_real"
-nano-json = "MainShortcuts2.__main__:nano_json"
-nginx-reload = "MainShortcuts2.__main__:nginx_reload"
-nginx-restart = "MainShortcuts2.__main__:nginx_restart"
-ms2java-launch = "MainShortcuts2.java_launch.__main__:launch"
-ms2java-info = "MainShortcuts2.java_launch.__main__:print_info"
+"micro-json" = "MainShortcuts2.__main__:micro_json"
+"ms2-app" = "MainShortcuts2.ms2app:main"
+"ms2-hash_check" = "MainShortcuts2.ms2hash:hash_check"
+"ms2-hash_gen" = "MainShortcuts2.ms2hash:hash_gen"
+"ms2-hash_java" = "MainShortcuts2.ms2hash:run_java_ext"
+"ms2sign" = "MainShortcuts2.ms2hash:run_ms2sign"
+"ms2-import_example" = "MainShortcuts2.__main__:import_example"
+"ms2-ln" = "MainShortcuts2.__main__:ln"
+"ms2-which_real" = "MainShortcuts2.__main__:which_real"
+"nano-json" = "MainShortcuts2.__main__:nano_json"
+"nginx-reload" = "MainShortcuts2.__main__:nginx_reload"
+"nginx-restart" = "MainShortcuts2.__main__:nginx_restart"
+"ms2java-launch" = "MainShortcuts2.java_launch.__main__:launch"
+"ms2java-info" = "MainShortcuts2.java_launch.__main__:print_info"
+"ms2-random" = "MainShortcuts2.__main__:rand"
 
 [tool.poetry.dependencies]
 python = "^3.10"
 
 # Любые синхронные функции с использованием HTTP
-requests = { version = "^2.32.5", optional = true }
+requests = {version = "^2.32.5", optional = true}
 
 # ms2dat1crypto
-cryptography = { version = "^50.0.0", optional = true }
+cryptography = {version = "^50.0.0", optional = true}
 
 # Все прочие необязательные зависимости
-aiohttp = { version = "^3.14.3", optional = true }
-colorama = { version = "^0.4.6", optional = true }
-json5 = { version = "^0.15.0", optional = true }
-pillow = { version = "^12.3.0", optional = true }
-progressbar2 = { version = "^4.6.0", optional = true }
-psutil = { version = "^7.2.2", optional = true }
-pyside6 = { version = "^6.11.2", optional = true }
+aiohttp = {version = "^3.14.3", optional = true}
+colorama = {version = "^0.4.6", optional = true}
+json5 = {version = "^0.15.0", optional = true}
+pillow = {version = "^12.3.0", optional = true}
+progressbar2 = {version = "^4.6.0", optional = true}
+psutil = {version = "^7.2.2", optional = true}
+pyside6 = {version = "^6.11.2", optional = true}
 
 [tool.poetry.extras]
 crypto = ["cryptography"]
-full = ["aiohttp","colorama","cryptography","json5","pillow","progressbar2","psutil","pyside6","requests"]
+full = ["aiohttp", "colorama", "cryptography", "json5", "pillow", "progressbar2", "psutil", "pyside6", "requests"]
 http = ["requests"]
 
-[build-system]
-build-backend = "poetry.core.masonry.api"
+["build-system"]
+"build-backend" = "poetry.core.masonry.api"
 requires = ["poetry-core"]

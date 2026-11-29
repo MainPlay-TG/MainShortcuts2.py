@@ -1,3 +1,4 @@
+from . import _sql_base
 from ._sql_base import *
 from MainShortcuts2.ex import sqlite_ex
 from MainShortcuts2.ex.pathlib_ex import Path
@@ -112,3 +113,7 @@ class Database(SyncDatabaseBase):
 
   def _update(self, table: str, values: dict, where: dict):
     self.exec(*sqlite_ex.make_update_sql(table, values, where), fetch=False)
+
+  def select_count(self, table: TABLE_NAME, where: dict = None):
+    with self.cursor() as cur:
+      return cur.select_count(_sql_base._gtn(table), where)

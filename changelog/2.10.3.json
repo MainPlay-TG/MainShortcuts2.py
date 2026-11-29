@@ -1,0 +1,14 @@
+{
+    "added": [
+        "Скрипт `ms2-random`",
+        "Класс `.types.LRUDictWithRefresh",
+        "Класс `.types.LRUDict`",
+        "Метод `.ex.sqlite_ex.Cursor.select_count`",
+        "Метод `.ex.sqlite_ex.Connection.select_count`"
+    ],
+    "changed": [],
+    "fixed": [],
+    "removed": [],
+    "version_id": 76,
+    "version": "2.10.3"
+}

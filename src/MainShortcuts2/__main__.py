@@ -1,4 +1,5 @@
 import argparse
+import base64
 import os
 import sys
 from MainShortcuts2 import ms
@@ -166,3 +167,30 @@ def which_real(args=None, **kw):
       code = 2
       log("Failed to create symbolic link: %r", exc)
   sys.exit(code)
+
+
+def rand(args=None):
+  if args is None:
+    argp = argparse.ArgumentParser("ms2-random")
+    argp.description = "Генератор случайных данных"
+    argp.add_argument("-t", "--type", default="b64url", help="тип выходных данных. По умолчанию base64urlsafe")
+    argp.add_argument("size", type=int, default=32, nargs="?", help="размер выходной строки")
+    args = argp.parse_args()
+  raw = os.urandom(args.size)
+  t = str(args.type).lower()
+  if t in ("base64", "b64"):
+    sys.stdout.buffer.write(base64.b64encode(raw)[:args.size])
+  elif t in ("base64urlsafe", "base64url", "b64urlsafe", "b64url"):
+    sys.stdout.buffer.write(base64.urlsafe_b64encode(raw)[:args.size])
+  elif t in ("bytes", "raw"):
+    sys.stdout.buffer.write(raw)
+  elif t == "hex":
+    sys.stdout.write(raw.hex()[:args.size])
+  else:
+    print(f"Неизвестный тип: {t}", file=sys.stderr)
+    print("Допустимые типы:", file=sys.stderr)
+    print("  base64, b64", file=sys.stderr)
+    print("  base64urlsafe, base64url, b64urlsafe, b64url", file=sys.stderr)
+    print("  bytes, raw", file=sys.stderr)
+    print("  hex", file=sys.stderr)
+    sys.exit(1)
