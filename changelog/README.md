@@ -1,4 +1,11 @@
 # mainshortcuts2
+## 2.10.3 (76)
+### Добавлено:
+- Класс `.types.LRUDictWithRefresh
+- Класс `.types.LRUDict`
+- Метод `.ex.sqlite_ex.Connection.select_count`
+- Метод `.ex.sqlite_ex.Cursor.select_count`
+- Скрипт `ms2-random`
 ## 2.10.2 (75)
 ### Добавлено:
 - Скрипт `ms2sign`
