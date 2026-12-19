@@ -81,10 +81,12 @@ class Application(web.Application):
   def on_any_path_request(self, methods: str | list[str], **kw):
     """Зарегистрировать обработчик запросов на любой путь"""
     return self.on_request(methods, "/{tail:.*}", False, **kw)
-  def run_sock(self,sock:socket.socket,**kw):
+
+  def run_sock(self, sock: socket.socket, **kw):
     """Запустить на подготовленном сокете"""
     sock.setblocking(False)
     self.run(sock=sock, **kw)
+
   def run_unix(self, path: PATH_TYPES, mode=0o700, backlog=socket.SOMAXCONN, **kw):
     """Запустить на Unix сокете (только Linux)"""
     p = Path(path)
@@ -93,7 +95,7 @@ class Application(web.Application):
       sock.bind(os.fspath(p))
       p.chmod(mode)
       sock.listen(backlog)
-      return self.run_sock(sock,**kw)
+      return self.run_sock(sock, **kw)
 
 
 def auth_header(header=hdrs.AUTHORIZATION, value=None):

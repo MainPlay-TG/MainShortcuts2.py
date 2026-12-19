@@ -1,4 +1,9 @@
 # mainshortcuts2
+## 2.11.0 (77)
+### Добавлено:
+- Метод `.ex.aiohttp_ex.web.Application.run_sock`
+- Метод `.ex.aiohttp_ex.web.Application.run_unix`
+- Подмодуль `.ms2sign`
 ## 2.10.3 (76)
 ### Добавлено:
 - Класс `.types.LRUDictWithRefresh
