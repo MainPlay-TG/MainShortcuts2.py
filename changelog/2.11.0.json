@@ -1,0 +1,12 @@
+{
+  "added": [
+    "Подмодуль `.ms2sign`",
+    "Метод `.ex.aiohttp_ex.web.Application.run_unix`",
+    "Метод `.ex.aiohttp_ex.web.Application.run_sock`"
+  ],
+  "changed": [],
+  "fixed": [],
+  "removed": [],
+  "version_id": 77,
+  "version": "2.11.0"
+}

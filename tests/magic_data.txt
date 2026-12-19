@@ -1,0 +1,15 @@
+# MainShortcuts2 BEGIN
+
+0 string MS2D MS2Dat
+!:ext ms2dat
+>4 byte 0 v0
+!:mime application/x-ms2dat0
+>4 byte 1 v1
+!:mime application/x-ms2dat1
+
+0 string MS2S MS2Sign
+!:ext ms2sign
+>4 byte 0 v0
+!:mime application/x-ms2sign0
+
+# MainShortcuts2 END

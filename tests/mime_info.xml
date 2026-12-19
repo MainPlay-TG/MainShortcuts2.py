@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ms2dat0">
+    <comment>MS2Dat v0</comment>
+    <glob pattern="*.ms2dat"/>
+    <magic priority="50">
+      <match type="string" offset="0" value="MS2D\\x00"/>
+    </magic>
+  </mime-type>
+  <mime-type type="application/x-ms2dat1">
+    <comment>MS2Dat v1</comment>
+    <glob pattern="*.ms2dat"/>
+    <magic priority="50">
+      <match type="string" offset="0" value="MS2D\\x01"/>
+    </magic>
+  </mime-type>
+  <mime-type type="application/x-ms2sign0">
+    <comment>MS2Sign v0</comment>
+    <glob pattern="*.ms2sign"/>
+    <magic priority="50">
+      <match type="string" offset="0" value="MS2S\\x00"/>
+    </magic>
+  </mime-type>
+</mime-info>
